@@ -50,7 +50,7 @@ export const profile = {
   bio: [
     'I am an AI/ML researcher and Data Science postgraduate at Marwadi University, where I also work as a Teaching Assistant — running lab vivas (including Design and Analysis of Algorithms), invigilating examinations and marking practical work. Before that I trained in Information Technology.',
     'My work spans the machine-learning pipeline: interpretable ensemble models for decision support on tabular data, choosing which data is worth training on when the labelling budget is fixed, and detecting the classes a model has never seen.',
-    'In computer vision I build recognisers for handwriting and documents, and I have used detection and tracking in robotics — a YOLOv5 detector integrated with ROS2, and an InMoov robotic hand driven by MediaPipe hand and pose tracking.',
+    'In computer vision I build recognisers for handwriting and documents. Earlier, I also tried vision on hardware in two small robotics projects.',
     'Burmese is the longest thread through it all. Through DatarrX, an open-source initiative I co-founded, I help publish Burmese datasets and tooling so that Myanmar script is a first-class input for machine learning.',
   ],
   interests: [
@@ -105,12 +105,12 @@ export const wider = [
   },
   {
     id: 'perception',
-    kind: 'Computer vision · robotics',
+    kind: 'Earlier projects · robotics',
     icon: 'mark_conference',
-    title: 'Detection and tracking for robotics',
-    status: 'Projects',
-    body: 'A YOLOv5 traffic-cone detector integrated with ROS2, built during an internship at Marwadi University; and an InMoov robotic hand and arm driven by MediaPipe hand and pose tracking, with Python–Arduino serial control of PCA9685-driven servos.',
-    tech: ['YOLOv5', 'ROS2', 'MediaPipe', 'Arduino', 'Python'],
+    title: 'Hands-on robotics projects',
+    status: 'Internship and side projects',
+    body: 'During an internship at Marwadi University I helped set up a traffic-cone detector on a robot. Separately, I built an InMoov robotic hand that copies hand movements tracked with MediaPipe, with Python sending commands to an Arduino.',
+    tech: ['Python', 'MediaPipe', 'Arduino'],
   },
 ]
 
@@ -380,7 +380,7 @@ export const skills = [
   {
     group: 'Methods',
     my: 'နည်းလမ်း',
-    items: ['Ensemble learning', 'Explainable models', 'Object detection', 'Pose tracking', 'Out-of-distribution detection', 'Data selection'],
+    items: ['Ensemble learning', 'Explainable models', 'Out-of-distribution detection', 'Data selection'],
   },
   {
     group: 'Data Science',
@@ -390,6 +390,6 @@ export const skills = [
   {
     group: 'Tools',
     my: 'ကိရိယာ',
-    items: ['Git', 'GitHub', 'Hugging Face', 'Jupyter Notebook', 'Google Colab', 'Kaggle', 'LaTeX', 'MediaPipe', 'YOLOv5', 'ROS2', 'Arduino'],
+    items: ['Git', 'GitHub', 'Hugging Face', 'Jupyter Notebook', 'Google Colab', 'Kaggle', 'LaTeX', 'MediaPipe', 'Arduino'],
   },
 ]

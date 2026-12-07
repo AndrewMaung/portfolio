@@ -78,22 +78,24 @@ export default function Colophon() {
               {person.headline.join(" ")} — A Burmese sentence closes with this mark: <span lang="my" className="font-my normal-case">။</span>
             </p>
           </div>
-          <div className="col-span-12 md:col-span-5 flex justify-end relative">
-            {/* closing echo of the hero: the mural in a stepped window behind the full stop */}
-            <div aria-hidden="true" className="stepped absolute right-0 bottom-6 w-[min(80vw,360px)] h-[78%] bg-gold/50">
-              <div className="stepped absolute inset-[1px] bg-umber-2 overflow-hidden">
-                <div className="mural absolute inset-0 opacity-45" />
-                <div className="absolute inset-0" style={{ background: 'linear-gradient(180deg, rgba(20,13,8,0.35), rgba(20,13,8,0.85))' }} />
+          <div className="col-span-12 md:col-span-5 flex justify-end pb-6">
+            {/* closing echo of the hero: the mural in a stepped window, the full stop centred in it */}
+            <div className="relative w-[min(80vw,360px)] aspect-[6/5] reveal-c" style={{ '--d': '300ms' }}>
+              <div aria-hidden="true" className="stepped absolute inset-0 bg-gold/50">
+                <div className="stepped absolute inset-[1px] bg-umber-2 overflow-hidden">
+                  <div className="mural absolute inset-0 opacity-45" />
+                  <div className="absolute inset-0" style={{ background: 'linear-gradient(180deg, rgba(20,13,8,0.35), rgba(20,13,8,0.85))' }} />
+                </div>
               </div>
+              <span
+                lang="my"
+                aria-hidden="true"
+                data-fullstop
+                className="absolute inset-0 flex items-center justify-center font-my text-gold-soft leading-none select-none text-[min(48vw,216px)]"
+              >
+                <span className="block" style={{ transform: 'translateY(-0.077em)' }}>။</span>
+              </span>
             </div>
-            <span
-              lang="my"
-              aria-hidden="true"
-              className="relative font-my text-gold-soft leading-[0.8] select-none text-[clamp(12rem,34vw,30rem)] reveal-c pr-[min(10vw,80px)]"
-              style={{ '--d': '300ms' }}
-            >
-              ။
-            </span>
           </div>
         </div>
 
