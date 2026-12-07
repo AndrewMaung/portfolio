@@ -2,69 +2,481 @@
 @tailwind components;
 @tailwind utilities;
 
+/* ==========================================================
+   Base
+   ========================================================== */
 @layer base {
-  * {
-    box-sizing: border-box;
-    margin: 0;
-    padding: 0;
+  :root {
+    --umber: #140d08;
+    --ivory: #f2e8d2;
+    --gold: #c49a4a;
+    --sienna: #94461f;
+    /* film grain, generated (feTurbulence) — warm texture without an image request */
+    --grain: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .9  0 0 0 0 .75  0 0 0 0 .5  0 0 0 .09 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+    --gutter: clamp(1.25rem, 4vw, 3.5rem);
+    color-scheme: dark;
   }
 
   html {
     scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
   }
 
   body {
-    @apply bg-dark-950 text-dark-50 font-sans overflow-x-hidden;
+    @apply bg-umber text-ivory font-sans antialiased;
+    overflow-x: clip;
+    line-height: 1.62;
+    font-size: 1rem;
+    font-weight: 400;
+    font-feature-settings: 'kern', 'ss01';
+    text-rendering: optimizeLegibility;
+  }
+
+  ::selection {
+    background: var(--gold);
+    color: var(--umber);
+  }
+
+  /* Burmese needs extra line height for stacked consonants and diacritics. */
+  :lang(my) {
+    font-family: 'Noto Sans Myanmar', sans-serif;
+    font-weight: 500;
+    line-height: 1.9;
+    letter-spacing: 0;
+    word-break: keep-all;
+  }
+
+  a, button { -webkit-tap-highlight-color: transparent; }
+
+  :focus-visible {
+    outline: 2px solid var(--gold);
+    outline-offset: 3px;
+  }
+
+  img { max-width: 100%; }
+}
+
+/* ==========================================================
+   Components
+   ========================================================== */
+@layer components {
+  .page { @apply mx-auto w-full max-w-page; padding-inline: var(--gutter); }
+
+  /* Metadata label — the archive's catalogue voice */
+  /* Annotation voice — Archivo, sentence case. (Mono is reserved for .tech:
+     code points, figure numbers and other genuinely technical marks.) */
+  .label { @apply font-sans text-[0.8rem]; font-weight: 500; letter-spacing: 0.005em; line-height: 1.45; }
+  .tech { @apply font-mono text-[0.68rem] uppercase tracking-label; font-weight: 400; }
+
+  /* ---- Typographic system ------------------------------------------
+     A  Display    Anybody 800–900; width is part of the composition
+     B  Statement  Archivo 600, upright, tight; ends on the gold square stop
+     C  Body       Archivo 400/500
+     D  Technical  IBM Plex Mono — labels, metadata, navigation
+     E  Burmese    Noto Sans Myanmar 500/700, never outlined
+  ------------------------------------------------------------------- */
+  .display {
+    @apply font-display uppercase;
+    font-weight: 860;
+    font-stretch: var(--wdth, 100%);
+    letter-spacing: -0.015em;
+    line-height: 0.86;
+    font-kerning: normal;
+    transition: font-stretch 1.1s cubic-bezier(0.22, 1, 0.36, 1), font-weight 1.1s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  /* width presets — variable axis `wdth` 50–150 */
+  .w-50 { --wdth: 50%; }
+  .w-62 { --wdth: 62%; }
+  .w-75 { --wdth: 75%; }
+  .w-100 { --wdth: 100%; }
+  .w-125 { --wdth: 125%; }
+  .w-150 { --wdth: 150%; }
+  .heavy { font-weight: 900; }
+
+  .editorial {
+    font-family: 'Archivo', system-ui, sans-serif;
+    font-style: normal;
+    font-weight: 600;
+    letter-spacing: -0.022em;
+  }
+  /* the hero tagline's full stop: a gold square sitting on the baseline */
+  .sq { display: inline-block; width: 0.2em; height: 0.2em; margin-left: 0.06em; background: #c49a4a; vertical-align: baseline; }
+
+  .lede { @apply font-sans; font-weight: 500; letter-spacing: -0.005em; }
+
+  .my-display {
+    font-family: 'Noto Sans Myanmar', sans-serif;
+    font-weight: 700;
     line-height: 1.6;
   }
 
-  ::-webkit-scrollbar {
-    width: 10px;
+  /* Text link with an incised underline that draws in */
+  .ink-link {
+    position: relative;
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.5em;
+    background-image: linear-gradient(currentColor, currentColor);
+    background-size: 0% 1px;
+    background-position: 0 100%;
+    background-repeat: no-repeat;
+    transition: background-size 0.5s cubic-bezier(0.22, 1, 0.36, 1), color 0.3s;
+  }
+  .ink-link:hover, .ink-link:focus-visible { background-size: 100% 1px; }
+
+  .arrow { display: inline-block; transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1); }
+  .ink-link:hover .arrow { transform: translateX(4px); }
+  .ink-link:hover .arrow-ne { transform: translate(3px, -3px); }
+  .ink-link:hover .arrow-s { transform: translateY(3px); }
+
+  /* Light surface: aged manuscript / sun-warmed sandstone */
+  .leaf-panel {
+    @apply bg-parchment text-umber relative;
+    background-image:
+      var(--grain),
+      radial-gradient(140% 90% at 20% 0%, rgba(255, 246, 222, 0.75), transparent 55%),
+      radial-gradient(90% 70% at 100% 100%, rgba(179, 120, 60, 0.16), transparent 60%);
   }
 
-  ::-webkit-scrollbar-track {
-    @apply bg-dark-950;
+  /* Hairline engraved rule */
+  .rule { height: 1px; background: currentColor; opacity: 0.18; }
+
+  /* Dark surface: lacquer ground with low, warm golden-hour light */
+  .lacquer {
+    background-color: var(--umber);
+    background-image:
+      var(--grain),
+      radial-gradient(1100px 620px at 88% -8%, rgba(196, 154, 74, 0.16), transparent 62%),
+      radial-gradient(900px 500px at 0% 110%, rgba(148, 70, 31, 0.14), transparent 60%);
   }
 
-  ::-webkit-scrollbar-thumb {
-    @apply bg-dark-700 rounded-full;
+  /* Stepped frame: the notched outline of the reference panel, which also
+     echoes the stepped terraces of Bagan temples. */
+  .stepped {
+    --s: clamp(10px, 1.6vw, 22px);
+    clip-path: polygon(
+      calc(var(--s) * 2) 0, calc(100% - var(--s) * 2) 0,
+      calc(100% - var(--s) * 2) var(--s), calc(100% - var(--s)) var(--s),
+      calc(100% - var(--s)) calc(var(--s) * 2), 100% calc(var(--s) * 2),
+      100% calc(100% - var(--s) * 2), calc(100% - var(--s)) calc(100% - var(--s) * 2),
+      calc(100% - var(--s)) calc(100% - var(--s)), calc(100% - var(--s) * 2) calc(100% - var(--s)),
+      calc(100% - var(--s) * 2) 100%, calc(var(--s) * 2) 100%,
+      calc(var(--s) * 2) calc(100% - var(--s)), var(--s) calc(100% - var(--s)),
+      var(--s) calc(100% - var(--s) * 2), 0 calc(100% - var(--s) * 2),
+      0 calc(var(--s) * 2), var(--s) calc(var(--s) * 2),
+      var(--s) var(--s), calc(var(--s) * 2) var(--s)
+    );
   }
 
-  ::-webkit-scrollbar-thumb:hover {
-    @apply bg-dark-600;
+  /* Mural texture: the supplied reference image, masked so it emerges from the dark */
+  .mural {
+    background-image: url('/textures/mural-detail.webp');
+    background-size: cover;
+    background-position: center;
   }
 
-  a {
-    @apply transition-colors duration-300;
+  .notebook {
+    background-image:
+      linear-gradient(rgba(20, 13, 8, 0.07) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(20, 13, 8, 0.07) 1px, transparent 1px);
+    background-size: 24px 24px;
   }
 }
 
-@layer components {
-  .section-title {
-    @apply text-3xl md:text-4xl font-bold tracking-tight mb-12;
+/* ==========================================================
+   Motion language
+   - "incise": things draw in like a stylus on a palm leaf
+   - "unroll": content reveals left → right, the direction of reading
+   ========================================================== */
+@layer utilities {
+  .reveal {
+    opacity: 0;
+    transform: translateY(18px);
+    transition: opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1), transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+    transition-delay: var(--d, 0ms);
   }
+  .reveal.is-in { opacity: 1; transform: none; }
 
-  .section-subtitle {
-    @apply text-dark-400 text-lg mb-8 max-w-2xl;
+  /* child reveal, triggered by an ancestor's .is-in */
+  .reveal-c {
+    opacity: 0;
+    transform: translateY(14px);
+    transition: opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1), transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+    transition-delay: var(--d, 0ms);
   }
+  .is-in .reveal-c { opacity: 1; transform: none; }
 
-  .btn-primary {
-    @apply inline-flex items-center justify-center px-6 py-3 bg-accent-blue hover:bg-accent-blue/80 text-white rounded-lg font-medium transition-all duration-300 hover:scale-105;
+  /* The observed element is never clipped itself (IntersectionObserver would
+     then see nothing); its children unroll instead. */
+  .unroll > *, .unroll-c {
+    clip-path: inset(0 100% 0 0);
+    transition: clip-path 1.2s cubic-bezier(0.22, 1, 0.36, 1);
+    transition-delay: var(--d, 0ms);
   }
+  .unroll.is-in > *, .is-in .unroll-c { clip-path: inset(0 0 0 0); }
 
-  .btn-secondary {
-    @apply inline-flex items-center justify-center px-6 py-3 border border-dark-700 hover:border-dark-600 text-dark-50 rounded-lg font-medium transition-all duration-300 hover:bg-dark-900;
+  /* Line-mask reveal for large type */
+  .mask-line { display: block; overflow: hidden; padding-bottom: 0.06em; }
+  .mask-line > span {
+    display: block;
+    transform: translateY(105%);
+    transition: transform 1.1s cubic-bezier(0.22, 1, 0.36, 1);
+    transition-delay: var(--d, 0ms);
   }
+  .is-in .mask-line > span, .mask-line.is-in > span { transform: none; }
 
-  .btn-ghost {
-    @apply inline-flex items-center justify-center px-4 py-2 text-dark-400 hover:text-dark-50 transition-colors duration-300 font-medium;
+  .incise path, .incise line, .incise circle.stroke, .incise polyline {
+    stroke-dasharray: var(--len, 1200);
+    stroke-dashoffset: var(--len, 1200);
+    transition: stroke-dashoffset 2.2s cubic-bezier(0.22, 1, 0.36, 1);
+    transition-delay: var(--d, 0ms);
   }
+  .incise.is-in path, .incise.is-in line, .incise.is-in circle.stroke, .incise.is-in polyline { stroke-dashoffset: 0; }
 
-  .link-accent {
-    @apply text-accent-blue hover:text-accent-blue/80 underline underline-offset-4 transition-colors duration-300;
+  .vertical { writing-mode: vertical-rl; }
+
+  /* Line drawing for SVG strokes that set pathLength="1" */
+  .draw [pathLength] {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    transition: stroke-dashoffset 2.4s cubic-bezier(0.65, 0, 0.35, 1);
+    transition-delay: var(--d, 0ms);
   }
+  .draw.is-in [pathLength], .is-in .draw [pathLength] { stroke-dashoffset: 0; }
 
-  .card-base {
-    @apply bg-dark-900 border border-dark-800 rounded-xl p-6 transition-all duration-300 hover:border-dark-700;
+  /* Mask reveal: ornament uncovered left to right */
+  .mask-reveal {
+    -webkit-mask-image: linear-gradient(90deg, #000 40%, transparent 60%);
+    mask-image: linear-gradient(90deg, #000 40%, transparent 60%);
+    -webkit-mask-size: 260% 100%;
+    mask-size: 260% 100%;
+    -webkit-mask-position: 100% 0;
+    mask-position: 100% 0;
+    transition: -webkit-mask-position 2.6s cubic-bezier(0.65, 0, 0.35, 1), mask-position 2.6s cubic-bezier(0.65, 0, 0.35, 1);
+    transition-delay: var(--d, 0ms);
+  }
+  .is-in .mask-reveal, .mask-reveal.is-in { -webkit-mask-position: 0 0; mask-position: 0 0; }
+
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal, .reveal-c, .unroll > *, .unroll-c, .mask-line > span,
+  .incise path, .incise line, .incise circle.stroke, .incise polyline,
+  .draw [pathLength] {
+    transition: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+    clip-path: none !important;
+    stroke-dashoffset: 0 !important;
+  }
+  .mask-reveal { -webkit-mask-position: 0 0 !important; mask-position: 0 0 !important; transition: none !important; }
+}
+
+/* Without JavaScript, nothing stays hidden. */
+html:not(.js) .reveal, html:not(.js) .reveal-c, html:not(.js) .unroll > *, html:not(.js) .unroll-c, html:not(.js) .mask-line > span, html:not(.js) .mask-reveal {
+  opacity: 1; transform: none; clip-path: none;
+}
+
+/* Wordmark motion: terrace cells settle into place; arcade strokes are drawn */
+.wm-cell {
+  opacity: 0;
+  transform: translateY(-14px);
+  transform-box: fill-box;
+  transition: opacity 0.5s ease, transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+  transition-delay: var(--d, 0ms);
+}
+.is-in .wm-cell { opacity: 1; transform: none; }
+.draw-wm [pathLength] {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset 1.4s cubic-bezier(0.65, 0, 0.35, 1);
+  transition-delay: var(--d, 0ms);
+}
+.is-in .draw-wm [pathLength] { stroke-dashoffset: 0; }
+.wm-fill { opacity: 0; transition: opacity 0.9s ease; transition-delay: var(--d, 0ms); }
+.is-in .wm-fill { opacity: 1; }
+@media (prefers-reduced-motion: reduce) {
+  .wm-cell, .wm-fill, .draw-wm [pathLength] { transition: none !important; opacity: 1 !important; transform: none !important; stroke-dashoffset: 0 !important; }
+}
+html:not(.js) .wm-cell, html:not(.js) .wm-fill { opacity: 1; transform: none; }
+
+/* ---- Modular grid ----------------------------------------------------- */
+.stretch-in { --wdth: 50%; }
+.is-in .stretch-in, .stretch-in.is-in { --wdth: var(--to, 100%); }
+@media (prefers-reduced-motion: reduce) { .stretch-in { --wdth: var(--to, 100%); transition: none; } }
+html:not(.js) .stretch-in { --wdth: var(--to, 100%); }
+
+.grid-overlay { opacity: 0.55; transition: opacity 0.4s; }
+.show-grid .grid-overlay { opacity: 1; }
+.grid-col {
+  border-left: 1px solid var(--grid-line);
+  /* a 9×1px tick every 96px (8 modules of 12px) on each column line */
+  background-image: linear-gradient(to bottom, var(--grid-tick) 0 1px, transparent 1px 100%);
+  background-size: 9px 96px;
+  background-repeat: repeat-y;
+  background-position: left top;
+}
+.grid-col:last-child { border-right: 1px solid var(--grid-line); }
+.grid-overlay-dark { --grid-line: rgba(196, 154, 74, 0.07); --grid-tick: rgba(196, 154, 74, 0.35); }
+.grid-overlay-light { --grid-line: rgba(107, 46, 23, 0.08); --grid-tick: rgba(107, 46, 23, 0.35); }
+.show-grid .grid-overlay-dark { --grid-line: rgba(196, 154, 74, 0.22); }
+.show-grid .grid-overlay-light { --grid-line: rgba(107, 46, 23, 0.22); }
+/* Phones: titles never widen past 100% on the width axis */
+@media (max-width: 767px) {
+  .is-in .stretch-in, .stretch-in.is-in { --wdth: min(var(--to, 100%), 100%); }
+}
+
+/* ---- Hero · Leaf --------------------------------------------------------
+   Desktop geometry mirrors the constants in components/Hero.jsx:
+   name 46vw wide at 3.9vw / 25vh; one module = 0.92vw; line pitch 10.12vw.
+   Phones: vw-based stack — name, Burmese band, drawing, tagline, introduction.
+-------------------------------------------------------------------------- */
+.hero-leaf {
+  --mw: min(calc(100vw - 40px), 600px);          /* phone name width = 50 modules */
+  --mname-h: calc(var(--mw) * 0.665);            /* AH at 1.25× (0.225) + 2-module gap (0.04) + MAUNG/OO. (0.4) */
+  --mband: calc(var(--mw) * 0.332);              /* Burmese line: (asc + desc) / width ≈ 1.48 / 4.46 */
+  --mdraw-w: min(75vw, 395px);                   /* drawing ~6% smaller than before, same proportions */
+  --mdraw-h: min(94vw, 583px);
+  --mdraw-top: calc(84px + var(--mname-h) + var(--mw) * 0.04 + var(--mband) + clamp(10px, 3vw, 22px));
+  --mgap-major: clamp(40px, 11vw, 64px);         /* drawing → tagline: a section break */
+  --mgap-minor: clamp(20px, 5.5vw, 30px);        /* tagline → introduction: one statement */
+  padding: calc(var(--mdraw-top) + var(--mdraw-h) + var(--mgap-major)) 20px max(96px, 15vh);
+}
+.hero-name { left: 20px; top: 84px; width: var(--mw); }
+.hero-name-ah { width: calc(var(--mw) * 0.45); }            /* 18 modules × 1.25 */
+.hero-name-rest { margin-top: calc(var(--mw) * 0.04); }     /* 2-module line gap */
+.hero-drawing {
+  left: 50%;
+  width: var(--mdraw-w);
+  margin-left: calc(var(--mdraw-w) / -2);
+  top: var(--mdraw-top);
+  height: var(--mdraw-h);
+}
+/* phones: tagline, then the introduction as an annotation */
+.hero-spine { position: relative; width: min(100%, 500px); }
+.hero-intro {
+  position: relative;
+  margin-top: var(--mgap-minor);
+  max-width: min(37ch, 100%);
+  font-size: clamp(1rem, 0.92rem + 0.45vw, 1.12rem);
+  line-height: 1.52;
+  color: rgba(242, 232, 210, 0.84);
+  text-wrap: pretty;
+}
+
+@media (min-width: 1024px) {
+  /* --ew: effective width for the name block = min(100vw, 160vh) */
+  .hero-leaf { --ew: min(100vw, 160vh); height: 100svh; min-height: 680px; padding: 0; }
+  /* name: 0.46 ew wide, AH cap top at 27vh; 1 module = 0.0092 ew, pitch 0.1012 ew */
+  .hero-name { left: 3.9vw; top: 27vh; width: calc(var(--ew) * 0.46); }
+  .hero-drawing { left: auto; right: 11vw; width: 24vw; margin-left: 0; top: 11vh; bottom: 8vh; height: auto; }
+  .hero-intro {
+    position: absolute;
+    margin: 0;
+    /* left: margin + OO. (22 modules) + 5 modules of air = 3.9vw + 0.2484 ew
+       right: end of အမောင်ဦး (0.5518 ew); top: one module below OO.'s cap line,
+       so the annotation has room under MAUNG */
+    left: calc(3.9vw + var(--ew) * 0.2484);
+    width: calc(var(--ew) * 0.3034);
+    top: calc(27vh + var(--ew) * 0.2116 - var(--ew) * 0.0032);
+    max-width: none;
+    font-size: calc(var(--ew) * 0.0126);
+    line-height: 1.55;
+  }
+  /* tagline: ~14% shorter than before; starts on the mural window's top edge */
+  .hero-spine {
+    position: absolute;
+    left: calc(100% - 3.9vw);
+    top: 24vh;
+    width: 50vh;
+    transform: rotate(90deg);
+    transform-origin: 0 0;
   }
 }
+
+/* Tablets: keep the asymmetry — drawing anchored to the right edge */
+@media (min-width: 640px) and (max-width: 1023px) {
+  .hero-drawing { left: auto; right: 20px; margin-left: 0; }
+}
+
+/* Sections that receive focus from the index: no ring on the whole section,
+   and land clear of the fixed running head. */
+section[id], footer[id], article[id] { scroll-margin-top: 72px; }
+section[tabindex="-1"]:focus, footer[tabindex="-1"]:focus, article[tabindex="-1"]:focus { outline: none; }
+
+/* ---------------------------------------------------------------- pixel art
+   Sprites are SVG at integer scales with crispEdges; these rules keep them
+   sharp and give the chickens their small vocabulary of motion. */
+svg.pixel { image-rendering: pixelated; overflow: visible; }
+.pixel-hit { background: none; border: 0; padding: 0; cursor: pointer; line-height: 0; }
+.pixel-hit:focus-visible { outline: 2px dashed #dcb05a; outline-offset: 3px; }
+.pixel-bubble {
+  z-index: 5;
+  font: 500 0.78rem/1.25 'Archivo', system-ui, sans-serif;
+  letter-spacing: 0;
+  color: #140d08;
+  background: #f2e8d2;
+  padding: 5px 9px;
+  /* stepped pixel border: corners stay notched */
+  box-shadow: 0 -3px 0 0 #2a1a10, 0 3px 0 0 #2a1a10, -3px 0 0 0 #2a1a10, 3px 0 0 0 #2a1a10;
+  pointer-events: none;
+}
+@keyframes pixel-z { 0% { transform: translate(0,0); opacity: 0 } 15% { opacity: 1 } 70% { opacity: 1 } 100% { transform: translate(6px,-14px); opacity: 0 } }
+.pixel-z { animation: pixel-z 3.6s steps(6) infinite; }
+/* the egg wobbles once when looked at, never on its own */
+@keyframes pixel-wobble { 0%, 100% { transform: rotate(0) } 25% { transform: rotate(-8deg) } 50% { transform: rotate(7deg) } 75% { transform: rotate(-4deg) } }
+.pixel-wobble { transform-origin: 50% 100%; }
+.pixel-wobble:hover, .pixel-wobble:focus-visible { animation: pixel-wobble 0.6s steps(1) 1; }
+@media (prefers-reduced-motion: reduce) { .pixel-z, .pixel-wobble { animation: none; } }
+.pixel-frame { box-shadow: 0 -3px 0 0 #2a1a10, 0 3px 0 0 #2a1a10, -3px 0 0 0 #2a1a10, 3px 0 0 0 #2a1a10, inset 0 0 0 2px #c49a4a; }
+.room-spot { background: transparent; cursor: pointer; outline: 2px dashed transparent; outline-offset: 1px; transition: outline-color .2s; }
+.room-spot:hover, .room-spot:focus-visible { outline-color: rgba(240, 213, 138, 0.9); }
+/* the room is a framed view: a dark lintel and a fine gold rule, corners stepped */
+.room-frame { box-shadow: 0 0 0 3px #2a1a10, 0 0 0 4px rgba(196, 154, 74, 0.45); }
+
+/* ---------------------------------------------------------------- pixel type
+   Pixel art for the headlines, editorial type for everything else.
+   Sizes step at breakpoints instead of scaling fluidly, so each font's pixel
+   grid always lands on whole screen pixels (Jersey 15: 27 px/em → 54/81/108;
+   Silkscreen: 8 px/em → 16/24/32/40/48). Letter-spacing is one design pixel.
+   Burmese never takes these faces: it sits in its own lang="my" element.
+   (Named type-px*, never px-*: that prefix is Tailwind's horizontal padding.) */
+.type-px1, .type-px1-sm {
+  font-family: 'Jersey 15', 'Anybody', system-ui, sans-serif;
+  font-weight: 400;
+  text-transform: uppercase;
+  letter-spacing: calc(1em / 27);
+  line-height: 0.9;
+  font-size: 54px;
+  font-kerning: none;
+}
+@media (min-width: 640px)  { .type-px1 { font-size: 81px; } }
+@media (min-width: 1024px) { .type-px1 { font-size: 108px; } .type-px1-sm { font-size: 81px; } }
+
+.type-px2, .type-px2-sm, .type-px2-lg {
+  font-family: 'Silkscreen', 'Anybody', system-ui, sans-serif;
+  font-weight: 400;
+  letter-spacing: 0;
+  line-height: 1.12;
+  font-size: 24px;
+  font-kerning: none;
+}
+.type-px2-lg { font-size: 32px; }
+@media (min-width: 640px)  { .type-px2 { font-size: 32px; } .type-px2-lg { font-size: 40px; } }
+@media (min-width: 1024px) { .type-px2 { font-size: 40px; } .type-px2-lg { font-size: 48px; } .type-px2-sm { font-size: 32px; } }
+/* hero shortcuts — body face, gold squares between, never pixel type */
+.hero-shortcuts { margin-top: 1.1em; font-family: 'Archivo', system-ui, sans-serif; font-size: 0.86rem; font-weight: 500; letter-spacing: 0.01em; }
+/* every item carries a leading square; the list is pulled left by exactly one
+   square-and-gap and clipped, so whichever item starts a line shows none */
+.hero-shortcuts ul { display: flex; flex-wrap: wrap; gap: 0.35rem 0; margin-left: calc(-4px - 1.6em); overflow: hidden; padding: 3px 0; }
+.hero-shortcuts li { display: inline-flex; align-items: center; color: rgba(242, 232, 210, 0.9); }
+.hero-shortcuts li::before { content: ''; width: 4px; height: 4px; background: #c49a4a; margin: 0 0.8em; flex: none; }
+.hero-shortcuts a { padding: 0.35rem 0; }
+
+/* touch targets: standalone text links and sliders reach 24 px without
+   changing how they look */
+a.ink-link, button.ink-link { padding-block: 3px; }
+input[type='range'] { height: 24px; }

@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /study.html
+
+Sitemap: https://ahmaungoo.vercel.app/sitemap.xml
